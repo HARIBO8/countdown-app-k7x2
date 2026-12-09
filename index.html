@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff6e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="面接まで">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>面接までカウントダウン</title>
+<style>
+:root{
+  --bg:#fff6e5;--card:#ffffff;--text:#2b2d42;--sub:#7a7f98;--line:#ffe2b8;
+  --pink:#ff6b9d;--yellow:#ffc933;--blue:#4cc9f0;--green:#2ec27e;--orange:#ff8a3d;--purple:#8b6cff;--red:#ff4d5e;
+  --shadow:0 4px 0 rgba(43,45,66,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",-apple-system,sans-serif;line-height:1.5;
+  background-image:radial-gradient(#ffe2b8 2px,transparent 2px);background-size:24px 24px}
+main{max-width:560px;margin:0 auto;padding:16px 16px calc(100px + env(safe-area-inset-bottom))}
+h1{font-size:15px;margin:4px 0 12px;color:var(--sub);font-weight:700;letter-spacing:.05em}
+h2{font-size:17px;margin:0 0 10px}
+.card{background:var(--card);border:3px solid var(--text);border-radius:22px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card.ok{background:#e6fbef}.card.warn{background:#fff4d1}.card.ng{background:#ffe3e6}
+.sub{color:var(--sub);font-size:13px}
+.big{font-size:44px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1.1;margin:2px 0}
+.mid{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+.label{font-size:12px;font-weight:700;color:var(--sub)}
+.verdict{font-size:19px;font-weight:900;margin:8px 0 0}
+.ok .verdict{color:#0e8a50}.warn .verdict{color:#b07300}.ng .verdict{color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .card{margin:0}
+.mb{margin-bottom:16px}
+.bar{height:18px;background:#fff;border:3px solid var(--text);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange));transition:width .5s}
+button{font:inherit;font-weight:800;padding:10px 16px;border-radius:14px;border:3px solid var(--text);background:#fff;color:var(--text);cursor:pointer;box-shadow:0 3px 0 var(--text);transition:transform .05s}
+button:active{transform:translateY(3px);box-shadow:none}
+button.pink{background:var(--pink);color:#fff}
+button.blue{background:var(--blue)}
+button.green{background:var(--green);color:#fff}
+button.yellow{background:var(--yellow)}
+button.hero{width:100%;font-size:20px;padding:16px;margin-top:10px}
+button.small{padding:5px 10px;font-size:12px;border-width:2px;box-shadow:0 2px 0 var(--text);border-radius:10px}
+button.danger{color:var(--red)}
+input,textarea,select{font:inherit;padding:9px 11px;border:3px solid var(--text);border-radius:12px;background:#fff;color:var(--text);width:100%}
+label{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:10px}
+label input,label textarea,label select{margin-top:3px;font-weight:400}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.task{border:3px solid var(--text);border-radius:18px;background:#fff;padding:12px;margin-bottom:12px;box-shadow:var(--shadow)}
+.task.done{opacity:.55;background:#f1f1f1}
+.task.next{background:#fff9db;border-color:var(--orange)}
+.tname{font-weight:900;font-size:16px}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 10px;border-radius:99px;border:2px solid var(--text);background:#fff;margin-right:4px}
+.pill.y{background:var(--yellow)}.pill.b{background:var(--blue)}.pill.g{background:#9cf0c3}
+.memo{white-space:pre-wrap;font-size:13px;color:var(--sub);margin:6px 0}
+.step{font-size:14px;background:#e9f9ff;border:2px dashed var(--blue);border-radius:12px;padding:6px 10px;margin:8px 0}
+.empty{text-align:center;color:var(--sub);padding:24px 8px}
+.empty b{font-size:40px;display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--text);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;z-index:9}
+nav a{flex:1;max-width:130px;text-align:center;text-decoration:none;color:var(--text);font-size:11px;font-weight:800;padding:6px 0;border-radius:14px;border:3px solid transparent}
+nav a span{display:block;font-size:22px;line-height:1.1}
+nav a.on{background:var(--yellow);border-color:var(--text)}
+.timer{font-size:72px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0;line-height:1}
+.center{text-align:center}
+.cheer{background:var(--purple);color:#fff;border:3px solid var(--text);border-radius:16px;padding:10px 14px;font-weight:800;margin:10px 0}
+.streak{font-weight:900}
+.widget{display:flex;flex-direction:column;gap:8px}
+details summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--sub);margin-bottom:8px}
+.fixed{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:2px dashed var(--line)}
+.fixed:first-of-type{border-top:0}
+.days{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.days label{display:flex;align-items:center;gap:2px;margin:0;color:var(--text);font-size:13px}
+.days input{width:auto;margin:0}
+.ic{width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-right:.3em}
+button .ic{color:inherit!important}
+nav a .ic{width:26px;height:26px;display:block;margin:0 auto 2px}
+.empty b .ic{width:1em;height:1em;margin:0}
+.cheer .ic{color:#fff!important}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+
+<script>
+/* ========= データ層（将来クラウド同期に差し替えやすいよう分離） ========= */
+const KEY='interview-app-v2';
+const DAYS=['日','月','火','水','木','金','土'];
+const uid=()=>Math.random().toString(36).slice(2,10);
+const defaults=()=>({
+  deadline:'2027-01-06T09:00',
+  fixed:[
+    {id:uid(),name:'睡眠',min:420,days:[0,1,2,3,4,5,6]},
+    {id:uid(),name:'食事',min:120,days:[0,1,2,3,4,5,6]},
+    {id:uid(),name:'入浴・身支度',min:60,days:[0,1,2,3,4,5,6]},
+    {id:uid(),name:'大学(通学含む)',min:420,days:[1,2,3,4,5]}
+  ],
+  tasks:[],
+  timer:null            // {taskId,start,five:bool}
+});
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tasks)return s}catch(e){}return defaults()}
+let S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ========= 計算 ========= */
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function calc(now=new Date()){
+  const end=new Date(S.deadline);
+  if(isNaN(end)||end<=now)return{over:true,totalSec:0,fixedSec:0,freeSec:0};
+  const totalSec=(end-now)/1000;
+  let fixedMin=0,cur=new Date(now);
+  while(cur<end){
+    const next=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+1);
+    const segEnd=next<end?next:end;
+    const frac=(segEnd-cur)/864e5,dow=cur.getDay();
+    for(const f of S.fixed)if(f.days.includes(dow))fixedMin+=f.min*frac;
+    cur=segEnd;
+  }
+  return{over:false,totalSec,fixedSec:fixedMin*60,freeSec:totalSec-fixedMin*60};
+}
+const runSec=()=>S.timer?Math.max(0,(Date.now()-S.timer.start)/1000):0;
+const spentSec=t=>t.logs.reduce((a,l)=>a+l.sec,0)+(S.timer&&S.timer.taskId===t.id?runSec():0);
+const remainSec=t=>t.done?0:Math.max(t.est*3600-spentSec(t),0);
+function todaySec(){
+  const k=dkey(new Date());
+  let s=0;for(const t of S.tasks)for(const l of t.logs)if(l.date===k)s+=l.sec;
+  return s+runSec();
+}
+function streak(){
+  const days=new Set();for(const t of S.tasks)for(const l of t.logs)days.add(l.date);
+  let n=0,d=new Date();
+  if(!days.has(dkey(d)))d.setDate(d.getDate()-1);
+  while(days.has(dkey(d))){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+const nextTask=()=>S.tasks.find(t=>!t.done);
+function summary(){
+  const c=calc();
+  const work=S.tasks.reduce((a,t)=>a+remainSec(t),0);
+  const margin=c.freeSec-work;
+  let cls,msg;
+  if(c.over){cls='ng';msg='面接の時刻を過ぎています'}
+  else if(margin<0){cls='ng';msg=`余裕なし！ あと${hm(-margin)}足りない。今すぐ1つ始めよう`}
+  else if(margin<work*.2||margin<5*3600){cls='warn';msg=`ギリギリセーフ。余白は${hm(margin)}だけ。サボる余裕なし`}
+  else{cls='ok';msg=`余裕あり！ 予備は${hm(margin)}。このペースを守ろう`}
+  return{c,work,margin,cls,msg};
+}
+
+/* ========= 表示ヘルパ ========= */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(Math.floor(n)).padStart(2,'0');
+const hms=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/3600)}:${p2(s%3600/60)}:${p2(s%60)}`};
+const hm=s=>{s=Math.abs(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}時間${m}分`:`${m}分`};
+const hrs=s=>(Math.round(s/360)/10)+'h';
+const cdText=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/86400)}日 ${p2(s%86400/3600)}:${p2(s%3600/60)}:${p2(s%60)}`};
+
+/* ========= アイコン（自作SVG。絵文字は表示時にこれへ置換） ========= */
+const ICONS={
+ '🏠':['#ff8a3d','<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'],
+ '🔥':['#ff8a3d','<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/>'],
+ '📝':['#8b6cff','<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h5"/>'],
+ '⚙':['#4cc9f0','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'],
+ '🎯':['#ff6b9d','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l7-7"/>'],
+ '⏳':['#ff6b9d','<path d="M6 3h12M6 21h12M7 3c0 6 5 6 5 9s-5 3-5 9M17 3c0 6-5 6-5 9s5 3 5 9"/>'],
+ '📋':['#ff6b9d','<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12h7M8.5 16h5"/>'],
+ '📆':['#8b6cff','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+ '👉':['#ff8a3d','<path d="M4 12h15M13 6l6 6-6 6"/>'],
+ '🪜':['#4cc9f0','<path d="M3 20h5v-5h5v-5h5V5h3"/>'],
+ '⚡':['#ffc933','<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'],
+ '💾':['#4cc9f0','<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>'],
+ '✅':['#2ec27e','<circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-7"/>'],
+ '🎉':['#ffc933','<path d="M12 3l2.4 6 6.4.5-4.9 4.2 1.6 6.3L12 16.5 6.5 20l1.6-6.3L3.2 9.5l6.4-.5z"/>'],
+ '🎊':['#ffc933','<path d="M12 3l2.4 6 6.4.5-4.9 4.2 1.6 6.3L12 16.5 6.5 20l1.6-6.3L3.2 9.5l6.4-.5z"/>'],
+ '➕':['#ff6b9d','<path d="M12 5v14M5 12h14"/>'],
+ '🔁':['#4cc9f0','<path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/>'],
+ '📱':['#4cc9f0','<rect x="7" y="2" width="10" height="20" rx="3"/><path d="M11 18h2"/>'],
+ '💡':['#ffc933','<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/>'],
+ '🆓':['#4cc9f0','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>'],
+ '▶':['#4cc9f0','<path d="M7 4l13 8-13 8z"/>']
+};
+const EMO=new RegExp('('+Object.keys(ICONS).join('|')+')\\uFE0F?|💪','gu');
+const ic=h=>h.replace(EMO,(m,k)=>k?`<svg class="ic" viewBox="0 0 24 24" style="color:${ICONS[k][0]}">${ICONS[k][1]}</svg>`:'');
+
+/* ========= ルーティング ========= */
+const ROUTES=[['home','🏠','ホーム'],['focus','🔥','今やる'],['tasks','📝','タスク'],['settings','⚙️','設定']];
+let route='home',editing=null;
+function go(r){location.hash='#'+r}
+window.addEventListener('hashchange',()=>{route=(location.hash||'#home').slice(1);editing=null;render()});
+route=(location.hash||'#home').slice(1);
+
+function render(){
+  const v={home:vHome,focus:vFocus,tasks:vTasks,settings:vSettings,widget:vWidget}[route]||vHome;
+  $app.innerHTML=ic(v());
+  $nav.innerHTML=route==='widget'?'':ic(ROUTES.map(([k,i,l])=>`<a href="#${k}" class="${k===route?'on':''}"><span>${i}</span>${l}${k==='focus'&&S.timer?' ●':''}</a>`).join(''));
+  tick();
+}
+const $app=document.getElementById('app'),$nav=document.getElementById('nav');
+const $=id=>document.getElementById(id);
+const setT=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
+
+/* ========= ホーム ========= */
+function vHome(){
+  const t=nextTask(),n=streak();
+  return `
+  <h1>🎯 最終面接まで</h1>
+  <div class="card" id="heroCard">
+    <div class="label">⏳ 面接まであと</div>
+    <div class="big" id="cd"></div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+  <div class="two mb">
+    <div class="card"><div class="label">🆓 使える自由時間</div><div class="mid" id="free" style="color:var(--blue)"></div><div class="sub">睡眠・食事などを除く</div></div>
+    <div class="card"><div class="label">📋 やるべき残り工数</div><div class="mid" id="work" style="color:var(--pink)"></div><div class="sub">未完了タスクの合計</div></div>
+  </div>
+  <div class="card">
+    <div class="label">📆 今日のノルマ</div>
+    <div class="mid" id="quota"></div>
+    <div class="bar"><i id="quotaBar" style="width:0"></i></div>
+    <div class="sub" id="quotaSub" style="margin-top:6px"></div>
+    <div class="streak" style="margin-top:6px">🔥 ${n?`${n}日連続で着手中！`:'まだ今日は0分。まず5分から！'}</div>
+  </div>
+  ${t?`<div class="card" style="background:#fff9db">
+    <div class="label">👉 次にやること</div>
+    <div class="tname" style="font-size:20px">${esc(t.name)}</div>
+    ${t.step?`<div class="step">🪜 最初の一歩：${esc(t.step)}</div>`:''}
+    <button class="pink hero" onclick="startFive('${t.id}')">⚡ 5分だけやってみる</button>
+  </div>`:`<div class="card empty"><b>📝</b>タスクがありません。<br>「タスク」タブから追加しよう！</div>`}`;
+}
+
+/* ========= 今やる（フォーカス） ========= */
+function vFocus(){
+  if(S.timer){
+    const t=S.tasks.find(x=>x.id===S.timer.taskId);
+    if(!t){S.timer=null;save();return vFocus()}
+    return `
+    <h1>🔥 集中タイム</h1>
+    <div class="card" style="background:#fff9db">
+      <div class="center label">${S.timer.five?'⚡ まず5分だけモード':'▶ 作業中'}</div>
+      <div class="center tname" style="font-size:22px">${esc(t.name)}</div>
+      <div class="timer" id="timer">0:00:00</div>
+      ${S.timer.five?`<div class="bar"><i id="fiveBar" style="width:0"></i></div>`:''}
+      <div id="cheer"></div>
+      ${t.step?`<div class="step">🪜 最初の一歩：${esc(t.step)}</div>`:''}
+      ${t.memo?`<div class="memo">${esc(t.memo)}</div>`:''}
+    </div>
+    <div class="two">
+      <button class="blue hero" onclick="stopTimer()">💾 ここまでで保存</button>
+      <button class="green hero" onclick="finishTimer()">✅ 完了！</button>
+    </div>
+    <p class="center"><button class="small danger" onclick="cancelTimer()">記録せずやめる</button></p>`;
+  }
+  const open=S.tasks.filter(t=>!t.done);
+  if(!open.length)return `<h1>🔥 今やる</h1><div class="card empty"><b>🎉</b>未完了タスクはありません！<br>「タスク」タブで追加しよう</div>`;
+  const t=open[0];
+  return `
+  <h1>🔥 今やる</h1>
+  <div class="card" style="background:#fff9db">
+    <div class="label">いま一番に取り組むこと</div>
+    <div class="tname" style="font-size:22px">${esc(t.name)}</div>
+    <div class="sub">残り想定 ${hrs(remainSec(t))}</div>
+    ${t.step?`<div class="step">🪜 最初の一歩：${esc(t.step)}</div>`:`<div class="step">🪜 最初の一歩が未設定。「タスク」で編集して2分でできる小さな行動を書こう</div>`}
+    <button class="pink hero" onclick="startFive('${t.id}')">⚡ 5分だけやる</button>
+    <button class="blue hero" onclick="startTimer('${t.id}')">▶ 時間を決めず始める</button>
+  </div>
+  <div class="card">
+    <div class="label">別のタスクにする</div>
+    ${open.slice(1).map(x=>`<div class="fixed"><span>${esc(x.name)}</span><button class="small" onclick="startTimer('${x.id}')">▶ 始める</button></div>`).join('')||'<div class="sub">他にはありません</div>'}
+  </div>
+  <p class="sub center">💡 始めるのが一番むずかしい。5分やって嫌ならやめてOK。</p>`;
+}
+
+/* ========= タスク ========= */
+function taskForm(t){
+  const e=!!t;
+  return `<form onsubmit="return submitTask(event,'${e?t.id:''}')" class="${e?'':'card'}">
+    ${e?'':'<h2>➕ タスクを追加</h2>'}
+    <label>タスク名<input name="name" required value="${e?esc(t.name):''}" placeholder="例: ES(エントリーシート)を仕上げる"></label>
+    <label>想定工数（時間）<input name="est" type="number" min="0" step="0.25" required value="${e?t.est:''}" placeholder="例: 3"></label>
+    <label>🪜 最初の一歩（2分でできること）<input name="step" value="${e?esc(t.step||''):''}" placeholder="例: 前回のESファイルを開く"></label>
+    <label>メモ<textarea name="memo" rows="2">${e?esc(t.memo||''):''}</textarea></label>
+    <div class="row"><button class="pink">${e?'保存':'追加する'}</button>${e?`<button type="button" onclick="editing=null;render()">キャンセル</button>`:''}</div>
+  </form>`;
+}
+function vTasks(){
+  const open=S.tasks.filter(t=>!t.done),done=S.tasks.filter(t=>t.done);
+  const card=(t,i)=>{
+    if(editing===t.id)return `<div class="task">${taskForm(t)}</div>`;
+    const sp=spentSec(t);
+    return `<div class="task ${t.done?'done':''} ${i===0&&!t.done?'next':''}">
+      <div class="row" style="justify-content:space-between">
+        <span class="tname">${i===0&&!t.done?'👉 ':''}${esc(t.name)}</span>
+        <input type="checkbox" style="width:26px;height:26px" ${t.done?'checked':''} onchange="toggle('${t.id}')" title="完了">
+      </div>
+      <div><span class="pill y">想定 ${hrs(t.est*3600)}</span><span class="pill b">実績 ${hrs(sp)}</span>${t.done?'':`<span class="pill g">残り ${hrs(remainSec(t))}</span>`}</div>
+      ${t.step&&!t.done?`<div class="step">🪜 ${esc(t.step)}</div>`:''}
+      ${t.memo?`<div class="memo">${esc(t.memo)}</div>`:''}
+      ${t.done?'':`<div class="row" style="margin-top:8px">
+        <button class="small pink" onclick="startFive('${t.id}')">⚡5分</button>
+        <button class="small" onclick="addMin('${t.id}')">＋分を記録</button>
+        <button class="small" onclick="move('${t.id}',-1)">▲</button>
+        <button class="small" onclick="move('${t.id}',1)">▼</button>
+        <button class="small" onclick="editing='${t.id}';render()">編集</button>
+        <button class="small danger" onclick="delTask('${t.id}')">削除</button>
+      </div>`}
+      ${t.done?`<div class="row" style="margin-top:6px"><button class="small danger" onclick="delTask('${t.id}')">削除</button></div>`:''}
+    </div>`;
+  };
+  return `<h1>📝 タスク</h1>
+    ${editing==='new'||!S.tasks.length?taskForm():`<button class="pink hero" style="margin:0 0 16px" onclick="editing='new';render()">➕ タスクを追加</button>`}
+    ${open.map(card).join('')}
+    ${done.length?`<details><summary>✅ 完了済み (${done.length})</summary>${done.map(card).join('')}</details>`:''}`;
+}
+
+/* ========= 設定 ========= */
+function vSettings(){
+  return `<h1>⚙️ 設定</h1>
+  <div class="card"><h2>🎯 面接の日時</h2>
+    <input type="datetime-local" value="${S.deadline}" onchange="S.deadline=this.value;save()"></div>
+  <div class="card"><h2>🔁 毎日の固定時間</h2>
+    <div class="sub mb">睡眠・食事・大学など。自由時間から差し引かれます。</div>
+    ${S.fixed.map(f=>`<div class="fixed"><div><b>${esc(f.name)}</b> <span class="sub">${f.min}分/日・${f.days.length===7?'毎日':f.days.map(d=>DAYS[d]).join('')}</span></div><button class="small danger" onclick="delFixed('${f.id}')">削除</button></div>`).join('')}
+    <form onsubmit="return addFixed(event)" style="margin-top:12px">
+      <label>名前<input name="name" required placeholder="例: アルバイト"></label>
+      <label>1日あたり（分）<input name="min" type="number" min="1" step="5" required></label>
+      <div class="days">${DAYS.map((d,i)=>`<label><input type="checkbox" name="d" value="${i}" checked>${d}</label>`).join('')}</div>
+      <button class="pink">追加</button>
+    </form></div>
+  <div class="card"><h2>📱 ウィジェット用ページ</h2>
+    <div class="sub mb">残り自由時間と残り工数だけを大きく表示するページです。</div>
+    <a href="#widget"><button class="blue">ウィジェット表示を開く</button></a></div>
+  <div class="card"><h2>💾 バックアップ</h2>
+    <div class="row"><button class="small" onclick="exportData()">書き出し</button>
+    <button class="small" onclick="importData()">読み込み</button></div></div>`;
+}
+
+/* ========= ウィジェット表示（将来スマホウィジェットに連携） ========= */
+function vWidget(){
+  return `<div class="widget" style="padding-top:12px">
+    <div class="card"><div class="label">🆓 自由時間</div><div class="big" id="free" style="color:var(--blue)"></div></div>
+    <div class="card"><div class="label">📋 残り工数</div><div class="big" id="work" style="color:var(--pink)"></div></div>
+    <div class="card" id="heroCard"><div class="verdict" id="verdict" style="margin:0"></div></div>
+    <a href="#home"><button>← 戻る</button></a></div>`;
+}
+
+/* ========= アクション ========= */
+function startTimer(id,five=false){S.timer={taskId:id,start:Date.now(),five};save();go('focus');render()}
+window.startTimer=startTimer;
+window.startFive=id=>startTimer(id,true);
+function logTimer(){
+  if(!S.timer)return 0;
+  const sec=Math.round(runSec()),t=S.tasks.find(x=>x.id===S.timer.taskId);
+  if(t&&sec>0)t.logs.push({sec,date:dkey(new Date())});
+  S.timer=null;save();return sec;
+}
+window.stopTimer=()=>{logTimer();go('home');render()};
+window.finishTimer=()=>{const id=S.timer.taskId;logTimer();const t=S.tasks.find(x=>x.id===id);if(t)t.done=true;save();go('home');render()};
+window.cancelTimer=()=>{if(confirm('今回の時間は記録されません。やめますか？')){S.timer=null;save();render()}};
+window.submitTask=(e,id)=>{
+  e.preventDefault();const f=new FormData(e.target);
+  const v={name:f.get('name').trim(),est:+f.get('est'),step:f.get('step').trim(),memo:f.get('memo')};
+  if(id)Object.assign(S.tasks.find(t=>t.id===id),v);else S.tasks.push({id:uid(),...v,logs:[],done:false});
+  editing=null;save();render();return false};
+window.toggle=id=>{const t=S.tasks.find(t=>t.id===id);t.done=!t.done;save();render()};
+window.delTask=id=>{if(confirm('削除しますか？')){S.tasks=S.tasks.filter(t=>t.id!==id);if(S.timer&&S.timer.taskId===id)S.timer=null;save();render()}};
+window.move=(id,d)=>{const i=S.tasks.findIndex(t=>t.id===id),j=i+d;
+  // 未完了同士で入れ替える
+  let k=j;while(k>=0&&k<S.tasks.length&&S.tasks[k].done)k+=d;
+  if(k<0||k>=S.tasks.length)return;[S.tasks[i],S.tasks[k]]=[S.tasks[k],S.tasks[i]];save();render()};
+window.addMin=id=>{const m=+prompt('何分作業しましたか？');if(m>0){S.tasks.find(t=>t.id===id).logs.push({sec:m*60,date:dkey(new Date())});save();render()}};
+window.addFixed=e=>{e.preventDefault();const f=new FormData(e.target),days=f.getAll('d').map(Number);
+  if(!days.length){alert('曜日を選んでください');return false}
+  S.fixed.push({id:uid(),name:f.get('name').trim(),min:+f.get('min'),days});save();render();return false};
+window.delFixed=id=>{S.fixed=S.fixed.filter(f=>f.id!==id);save();render()};
+window.exportData=()=>{prompt('この文字列をコピーして保存してください',JSON.stringify(S))};
+window.importData=()=>{const s=prompt('書き出した文字列を貼り付けてください');if(!s)return;
+  try{const o=JSON.parse(s);if(!o.tasks)throw 0;S=o;save();render()}catch(e){alert('読み込めませんでした')}};
+
+/* ========= 毎秒更新 ========= */
+function tick(){
+  const m=summary();
+  setT('cd',cdText(m.c.totalSec));
+  setT('free',hms(m.c.freeSec));
+  setT('work',hms(m.work));
+  setT('verdict',m.msg);
+  const hc=$('heroCard');if(hc){const c='card '+(route==='widget'||route==='home'?m.cls:'');if(hc.className!==c)hc.className=c}
+  if(route==='home'){
+    const need=m.c.over?0:m.work/Math.max(m.c.totalSec/86400,1); // 1日あたり必要な作業秒
+    const td=todaySec(),pct=need>0?Math.min(td/need*100,100):100;
+    setT('quota',`${hms(td)} / ${hms(need)}`);
+    setT('quotaSub',pct>=100?'今日のノルマ達成！':`あと ${hm(need-td)} で今日のノルマ達成`);
+    const b=$('quotaBar');if(b)b.style.width=pct+'%';
+  }
+  if(route==='focus'&&S.timer){
+    const s=runSec();setT('timer',hms(s));
+    if(S.timer.five){
+      const b=$('fiveBar');if(b)b.style.width=Math.min(s/300*100,100)+'%';
+      const ch=$('cheer');
+      const html=s>=300?'<div class="cheer">🎊 5分クリア！もう始められた。このまま続けよう💪</div>':s>=120?'<div class="cheer">いい感じ！あと少しで5分👍</div>':'<div class="cheer">まずは手を動かすだけ。うまくなくてOK✨</div>';
+      if(ch&&ch.dataset.k!==html){ch.dataset.k=html;ch.innerHTML=ic(html)}
+    }
+  }
+  document.title=route==='focus'&&S.timer?`${hms(runSec())} 集中中`:'面接までカウントダウン';
+}
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',tick);
+render();
+</script>
+</body>
+</html>
