@@ -486,7 +486,7 @@ function vSettings(){
     ${S.fixed.map(f=>`<div class="fixed"><div><b>${esc(f.name)}</b> <span class="sub">${f.min}分/日・${f.days.length===7?'毎日':f.days.map(d=>DAYS[d]).join('')}</span></div><button class="small danger" onclick="delFixed('${f.id}')">削除</button></div>`).join('')}
     <form onsubmit="return addFixed(event)" style="margin-top:12px">
       <label>名前<input name="name" required placeholder="例: アルバイト"></label>
-      <label>1日あたり（分）<input name="min" type="number" min="1" step="5" required></label>
+      <label>1日あたり（分）<input name="min" type="number" inputmode="numeric" min="1" step="1" required></label>
       <div class="days">${DAYS.map((d,i)=>`<label><input type="checkbox" name="d" value="${i}" checked>${d}</label>`).join('')}</div>
       <button class="pink">追加</button>
     </form></div>
