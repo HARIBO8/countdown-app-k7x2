@@ -38,9 +38,12 @@ function calc(S, now) {
     for (const f of S.fixed) if (f.days.includes(dow)) fixedMin += f.min * frac;
     cur = segEnd;
   }
+  const dk = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const today = dk(now), endDay = dk(end);
   for (const sp of (S.spots || [])) {
-    const a = Math.max(new Date(sp.start), now), b = Math.min(new Date(sp.end), end);
-    if (b > a) fixedMin += (b - a) / 60000;
+    const d = sp.date || sp.start.slice(0, 10);
+    const m = sp.min != null ? sp.min : (new Date(sp.end) - new Date(sp.start)) / 60000;
+    if (d >= today && d <= endDay) fixedMin += m;
   }
   return { over: false, totalSec, freeSec: totalSec - fixedMin * 60, end };
 }

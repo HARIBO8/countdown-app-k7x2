@@ -217,7 +217,8 @@ function calc(now=new Date()){
     for(const f of S.fixed)if(f.days.includes(dow))fixedMin+=f.min*frac;
     cur=segEnd;
   }
-  for(const sp of (S.spots||[])){const a=Math.max(new Date(sp.start),now),b=Math.min(new Date(sp.end),end);if(b>a)fixedMin+=(b-a)/60000}
+  const endDay=dkey(end),today=dkey(now);
+  for(const sp of (S.spots||[])){const d=spotDate(sp);if(d>=today&&d<=endDay)fixedMin+=spotMin(sp)}
   return{over:false,totalSec,fixedSec:fixedMin*60,freeSec:totalSec-fixedMin*60};
 }
 const runSec=()=>S.timer?Math.max(0,(Date.now()-S.timer.start)/1000):0;
@@ -252,7 +253,7 @@ function summary(){
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(Math.floor(n)).padStart(2,'0');
 const hms=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/3600)}:${p2(s%3600/60)}:${p2(s%60)}`};
-const hm=s=>{s=Math.abs(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}時間${m}分`:`${m}分`};
+const hm=s=>{s=Math.abs(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}時間${m?m+'分':''}`:`${m}分`};
 const hrs=s=>(Math.round(s/360)/10)+'h';
 const cdText=s=>{s=Math.max(0,Math.floor(s));return `${Math.floor(s/86400)}日 ${p2(s%86400/3600)}:${p2(s%3600/60)}:${p2(s%60)}`};
 
@@ -503,13 +504,12 @@ function vSettings(){
       <button class="pink">追加</button>
     </form></div>
   <div class="card"><h2>📆 スポット予定（その日だけ）</h2>
-    <div class="sub mb">面接対策以外で、特定の日に時間を取られる予定（飲み会・病院・バイトなど）。終わった予定は自動で消えます。</div>
-    ${(S.spots||[]).slice().sort((a,b)=>a.start.localeCompare(b.start)).map(x=>`<div class="fixed"><div><b>${esc(x.name)}</b><br><span class="sub">${spotText(x)}</span></div><button class="small danger" onclick="delSpot('${x.id}')">削除</button></div>`).join('')||'<div class="sub">予定はありません</div>'}
+    <div class="sub mb">面接対策以外で、特定の日に時間を取られる予定（飲み会・病院・バイトなど）。その日が過ぎると自動で消えます。</div>
+    ${(S.spots||[]).slice().sort((a,b)=>spotDate(a).localeCompare(spotDate(b))).map(x=>`<div class="fixed"><div><b>${esc(x.name)}</b><br><span class="sub">${spotText(x)}</span></div><button class="small danger" onclick="delSpot('${x.id}')">削除</button></div>`).join('')||'<div class="sub">予定はありません</div>'}
     <form onsubmit="return addSpot(event)" style="margin-top:12px">
       <label>名前<input name="name" required placeholder="例: ゼミの飲み会"></label>
       <label>日付<input name="date" type="date" required value="${dkey(new Date())}"></label>
-      <div class="row"><label style="flex:1">開始<input name="from" type="time" required></label>
-      <label style="flex:1">終了<input name="to" type="time" required></label></div>
+      <label>かかる時間（分）<input name="min" type="number" inputmode="numeric" min="1" step="1" required placeholder="例: 120"></label>
       <button class="pink">追加</button>
       <div class="sub" style="margin-top:8px">※毎日の固定時間と重なる分も、そのまま引かれます。</div>
     </form></div>
@@ -571,15 +571,16 @@ window.addMin=id=>{const m=+prompt('何分作業しましたか？');if(m>0){S.t
 window.addFixed=e=>{e.preventDefault();const f=new FormData(e.target),days=f.getAll('d').map(Number);
   if(!days.length){alert('曜日を選んでください');return false}
   S.fixed.push({id:uid(),name:f.get('name').trim(),min:+f.get('min'),days});save();render();return false};
-const spotText=x=>{const a=new Date(x.start),b=new Date(x.end),f=d=>`${p2(d.getHours())}:${p2(d.getMinutes())}`;
-  return `${a.getMonth()+1}/${a.getDate()}(${DAYS[a.getDay()]}) ${f(a)}〜${f(b)}（${hm((b-a)/1000)}）`};
+const spotDate=x=>x.date||x.start.slice(0,10);
+const spotMin=x=>x.min!=null?x.min:Math.round((new Date(x.end)-new Date(x.start))/60000);
+const spotText=x=>{const a=new Date(spotDate(x)+'T00:00'),m=spotMin(x);
+  return `${a.getMonth()+1}/${a.getDate()}(${DAYS[a.getDay()]}) ・ ${m}分（${hm(m*60)}）`};
 window.addSpot=e=>{e.preventDefault();const f=new FormData(e.target),d=f.get('date');
-  const start=`${d}T${f.get('from')}`,end=`${d}T${f.get('to')}`;
-  if(new Date(end)<=new Date(start)){alert('終了は開始より後にしてください');return false}
-  (S.spots=S.spots||[]).push({id:uid(),name:f.get('name').trim(),start,end});save();render();return false};
+  const m=+f.get('min');if(!(m>0)){alert('時間（分）を入れてください');return false}
+  (S.spots=S.spots||[]).push({id:uid(),name:f.get('name').trim(),date:d,min:m});save();render();return false};
 window.delSpot=id=>{S.spots=(S.spots||[]).filter(x=>x.id!==id);save();render()};
 function pruneSpots(){
-  const n=Date.now(),keep=(S.spots||[]).filter(x=>new Date(x.end)>n);
+  const today=dkey(new Date()),keep=(S.spots||[]).filter(x=>spotDate(x)>=today);
   if(keep.length!==(S.spots||[]).length){S.spots=keep;save();if(route==='settings'&&editing===null)render()}
 }
 window.delFixed=id=>{S.fixed=S.fixed.filter(f=>f.id!==id);save();render()};
