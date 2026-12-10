@@ -230,9 +230,11 @@ window.addEventListener('hashchange',()=>{route=(location.hash||'#home').slice(1
 route=(location.hash||'#home').slice(1);
 
 function render(){
-  const v={home:vHome,focus:vFocus,tasks:vTasks,settings:vSettings,widget:vWidget}[route]||vHome;
+  if(S.timer&&route!=='running'){route='running';history.replaceState(null,'','#running')}
+  else if(!S.timer&&route==='running'){route='home';history.replaceState(null,'','#home')}
+  const v={home:vHome,running:vFocus,focus:vFocus,tasks:vTasks,settings:vSettings,widget:vWidget}[route]||vHome;
   $app.innerHTML=ic(v());
-  $nav.innerHTML=route==='widget'?'':ic(ROUTES.map(([k,i,l])=>`<a href="#${k}" class="${k===route?'on':''}"><span>${i}</span>${l}${k==='focus'&&S.timer?' ●':''}</a>`).join(''));
+  $nav.innerHTML=(route==='widget'||route==='running')?'':ic(ROUTES.map(([k,i,l])=>`<a href="#${k}" class="${k===route?'on':''}"><span>${i}</span>${l}${k==='focus'&&S.timer?' ●':''}</a>`).join(''));
   tick();
 }
 const $app=document.getElementById('app'),$nav=document.getElementById('nav');
@@ -264,7 +266,8 @@ function vHome(){
     <div class="label">👉 次にやること</div>
     <div class="tname" style="font-size:20px">${esc(t.name)}</div>
     ${t.step?`<div class="step">🪜 最初の一歩：${esc(t.step)}</div>`:''}
-    <button class="pink hero" onclick="startFive('${t.id}')">⚡ 5分だけやってみる</button>
+    <button class="green hero" onclick="startTimer('${t.id}')">▶ このタスクを始める</button>
+    <button class="pink hero" style="margin-top:8px" onclick="startFive('${t.id}')">⚡ まず5分だけ</button>
   </div>`:`<div class="card empty"><b>📝</b>タスクがありません。<br>「タスク」タブから追加しよう！</div>`}`;
 }
 
@@ -274,18 +277,18 @@ function vFocus(){
     const t=S.tasks.find(x=>x.id===S.timer.taskId);
     if(!t){S.timer=null;save();return vFocus()}
     return `
-    <h1>🔥 集中タイム</h1>
+    <h1 class="center">🔥 集中タイム</h1>
     <div class="card" style="background:#fff9db">
       <div class="center label">${S.timer.five?'⚡ まず5分だけモード':'▶ 作業中'}</div>
       <div class="center tname" style="font-size:22px">${esc(t.name)}</div>
-      <div class="timer" id="timer">0:00:00</div>
+      <div class="timer" id="timer" style="font-size:min(84px,19vw)">0:00:00</div>
       ${S.timer.five?`<div class="bar"><i id="fiveBar" style="width:0"></i></div>`:''}
       <div id="cheer"></div>
       ${t.step?`<div class="step">🪜 最初の一歩：${esc(t.step)}</div>`:''}
       ${t.memo?`<div class="memo">${esc(t.memo)}</div>`:''}
     </div>
     <div class="two">
-      <button class="blue hero" onclick="stopTimer()">💾 ここまでで保存</button>
+      <button class="blue hero" onclick="stopTimer()">💾 保存して休む</button>
       <button class="green hero" onclick="finishTimer()">✅ 完了！</button>
     </div>
     <p class="center"><button class="small danger" onclick="cancelTimer()">記録せずやめる</button></p>`;
@@ -300,8 +303,8 @@ function vFocus(){
     <div class="tname" style="font-size:22px">${esc(t.name)}</div>
     <div class="sub">残り想定 ${hrs(remainSec(t))}</div>
     ${t.step?`<div class="step">🪜 最初の一歩：${esc(t.step)}</div>`:`<div class="step">🪜 最初の一歩が未設定。「タスク」で編集して2分でできる小さな行動を書こう</div>`}
-    <button class="pink hero" onclick="startFive('${t.id}')">⚡ 5分だけやる</button>
-    <button class="blue hero" onclick="startTimer('${t.id}')">▶ 時間を決めず始める</button>
+    <button class="green hero" onclick="startTimer('${t.id}')">▶ このタスクを始める</button>
+    <button class="pink hero" style="margin-top:8px" onclick="startFive('${t.id}')">⚡ まず5分だけ</button>
   </div>
   <div class="card">
     <div class="label">別のタスクにする</div>
@@ -336,6 +339,7 @@ function vTasks(){
       ${t.step&&!t.done?`<div class="step">🪜 ${esc(t.step)}</div>`:''}
       ${t.memo?`<div class="memo">${esc(t.memo)}</div>`:''}
       ${t.done?'':`<div class="row" style="margin-top:8px">
+        <button class="small green" onclick="startTimer('${t.id}')">▶ このタスクを始める</button>
         <button class="small pink" onclick="startFive('${t.id}')">⚡5分</button>
         <button class="small" onclick="addMin('${t.id}')">＋分を記録</button>
         <button class="small" onclick="move('${t.id}',-1)">▲</button>
@@ -391,7 +395,7 @@ function vWidget(){
 }
 
 /* ========= アクション ========= */
-function startTimer(id,five=false){S.timer={taskId:id,start:Date.now(),five};save();go('focus');render()}
+function startTimer(id,five=false){S.timer={taskId:id,start:Date.now(),five};save();route='running';history.replaceState(null,'','#running');render()}
 window.startTimer=startTimer;
 window.startFive=id=>startTimer(id,true);
 function logTimer(){
@@ -400,8 +404,8 @@ function logTimer(){
   if(t&&sec>0)t.logs.push({sec,date:dkey(new Date())});
   S.timer=null;save();return sec;
 }
-window.stopTimer=()=>{logTimer();go('home');render()};
-window.finishTimer=()=>{const id=S.timer.taskId;logTimer();const t=S.tasks.find(x=>x.id===id);if(t)t.done=true;save();go('home');render()};
+window.stopTimer=()=>{logTimer();route='home';history.replaceState(null,'','#home');render()};
+window.finishTimer=()=>{const id=S.timer.taskId;logTimer();const t=S.tasks.find(x=>x.id===id);if(t)t.done=true;save();route='home';history.replaceState(null,'','#home');render()};
 window.cancelTimer=()=>{if(confirm('今回の時間は記録されません。やめますか？')){S.timer=null;save();render()}};
 window.submitTask=(e,id)=>{
   e.preventDefault();const f=new FormData(e.target);
@@ -441,7 +445,7 @@ function tick(){
     setT('quotaSub',pct>=100?'今日のノルマ達成！':`あと ${hm(need-td)} で今日のノルマ達成`);
     const b=$('quotaBar');if(b)b.style.width=pct+'%';
   }
-  if(route==='focus'&&S.timer){
+  if(route==='running'&&S.timer){
     const s=runSec();setT('timer',hms(s));
     if(S.timer.five){
       const b=$('fiveBar');if(b)b.style.width=Math.min(s/300*100,100)+'%';
@@ -450,7 +454,7 @@ function tick(){
       if(ch&&ch.dataset.k!==html){ch.dataset.k=html;ch.innerHTML=ic(html)}
     }
   }
-  document.title=route==='focus'&&S.timer?`${hms(runSec())} 集中中`:'面接までカウントダウン';
+  document.title=route==='running'&&S.timer?`${hms(runSec())} 集中中`:'面接までカウントダウン';
 }
 setInterval(tick,1000);
 setInterval(()=>{if(document.visibilityState==='visible')pull()},30000);
