@@ -103,7 +103,45 @@ const defaults=()=>({
 });
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tasks)return s}catch(e){}return defaults()}
 let S=load();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.updated=Date.now();saveLocal();schedulePush()};
+
+/* ========= クラウド同期（Firestore REST・最終更新が新しい方を採用） ========= */
+const FB={project:'countdown-app-a5fb3',apiKey:'AIzaSyA6gP9JRsAf9rJoVE32P6lxfRPf2f4WwmE'};
+let syncKey=null,syncState='未接続',pushT=null;
+(function initKey(){
+  try{
+    const m=/^#k=([A-Za-z0-9_-]{24,})/.exec(location.hash);
+    if(m){localStorage.setItem('sync-key',m[1]);history.replaceState(null,'',location.pathname+'#home')}
+    syncKey=localStorage.getItem('sync-key');
+    if(!syncKey){syncKey='k'+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('sync-key',syncKey)}
+  }catch(e){syncKey=null}
+})();
+const docUrl=()=>`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/state/${syncKey}`;
+function schedulePush(){clearTimeout(pushT);pushT=setTimeout(push,800)}
+async function push(){
+  if(!syncKey)return;
+  try{
+    const body={fields:{json:{stringValue:JSON.stringify(S)},updated:{integerValue:String(S.updated||Date.now())}}};
+    const r=await fetch(docUrl()+`?key=${FB.apiKey}&updateMask.fieldPaths=json&updateMask.fieldPaths=updated`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    syncState=r.ok?'同期OK '+new Date().toLocaleTimeString('ja-JP'):'同期エラー('+r.status+')';
+  }catch(e){syncState='オフライン（あとで同期）'}
+  setT('syncState',syncState);
+}
+async function pull(){
+  if(!syncKey)return;
+  try{
+    const r=await fetch(docUrl()+`?key=${FB.apiKey}`);
+    if(r.status===404){await push();return}
+    if(!r.ok){syncState='同期エラー('+r.status+')';setT('syncState',syncState);return}
+    const d=await r.json(),remote=JSON.parse(d.fields.json.stringValue),ru=+d.fields.updated.integerValue;
+    if(ru>(S.updated||0)){S=remote;S.updated=ru;saveLocal();syncState='同期OK '+new Date().toLocaleTimeString('ja-JP');if(editing===null)render()}
+    else if(ru<(S.updated||0)){await push();return}
+    else syncState='同期OK '+new Date().toLocaleTimeString('ja-JP');
+  }catch(e){syncState='オフライン（あとで同期）'}
+  setT('syncState',syncState);
+}
+
 
 /* ========= 計算 ========= */
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -331,6 +369,10 @@ function vSettings(){
   <div class="card"><h2>📱 ウィジェット用ページ</h2>
     <div class="sub mb">残り自由時間と残り工数だけを大きく表示するページです。</div>
     <a href="#widget"><button class="blue">ウィジェット表示を開く</button></a></div>
+  <div class="card"><h2>📱 他の端末とつなぐ</h2>
+    <div class="sub mb">同じデータをPCとiPhoneで使えます。下のリンクをiPhoneのSafariで開いてください（他人には教えないでください）。</div>
+    <div class="sub mb" id="syncState">${syncState}</div>
+    <div class="row"><button class="small blue" onclick="shareLink()">iPhone用リンクを表示</button></div></div>
   <div class="card"><h2>💾 バックアップ</h2>
     <div class="row"><button class="small" onclick="exportData()">書き出し</button>
     <button class="small" onclick="importData()">読み込み</button></div></div>`;
@@ -374,6 +416,7 @@ window.addFixed=e=>{e.preventDefault();const f=new FormData(e.target),days=f.get
   if(!days.length){alert('曜日を選んでください');return false}
   S.fixed.push({id:uid(),name:f.get('name').trim(),min:+f.get('min'),days});save();render();return false};
 window.delFixed=id=>{S.fixed=S.fixed.filter(f=>f.id!==id);save();render()};
+window.shareLink=()=>{prompt('このリンクをiPhoneに送って開いてください（コピーできます）',location.origin+location.pathname+'#k='+syncKey)};
 window.exportData=()=>{prompt('この文字列をコピーして保存してください',JSON.stringify(S))};
 window.importData=()=>{const s=prompt('書き出した文字列を貼り付けてください');if(!s)return;
   try{const o=JSON.parse(s);if(!o.tasks)throw 0;S=o;save();render()}catch(e){alert('読み込めませんでした')}};
@@ -405,6 +448,9 @@ function tick(){
   document.title=route==='focus'&&S.timer?`${hms(runSec())} 集中中`:'面接までカウントダウン';
 }
 setInterval(tick,1000);
+setInterval(()=>{if(document.visibilityState==='visible')pull()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+pull();
 document.addEventListener('visibilitychange',tick);
 render();
 </script>
