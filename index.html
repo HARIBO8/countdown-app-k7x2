@@ -478,6 +478,15 @@ function vTasks(){
     ${done.length?`<details><summary>✅ 完了済み (${done.length})</summary>${done.map(card).join('')}</details>`:''}`;
 }
 
+function fixedSummary(){
+  if(!S.fixed.length)return '';
+  const order=[1,2,3,4,5,6,0],tot=d=>S.fixed.reduce((a,f)=>a+(f.days.includes(d)?f.min:0),0);
+  const groups=[];
+  for(const d of order){const m=tot(d),g=groups.find(x=>x.m===m);g?g.days.push(d):groups.push({m,days:[d]})}
+  const hmm=m=>{const h=Math.floor(m/60),r=m%60;return h?`${h}時間${r?r+'分':''}`:`${r}分`};
+  return `<div class="card" style="background:#fff9db;margin-bottom:12px;padding:12px"><div class="label">1日の固定時間の合計</div>`+
+    groups.map(g=>{const free=1440-g.m;return `<div class="fixed"><span class="sub" style="color:var(--text);font-weight:800">${g.days.map(d=>DAYS[d]).join('・')}</span><span><b style="font-size:18px">${hmm(g.m)}</b> <span class="sub">／ 自由 ${hmm(Math.max(free,0))}${free<0?'（24時間超え！）':''}</span></span></div>`}).join('')+`</div>`;
+}
 /* ========= 設定 ========= */
 function vSettings(){
   return `<h1>⚙️ 設定</h1>
@@ -485,6 +494,7 @@ function vSettings(){
     <input type="datetime-local" value="${S.deadline}" onchange="S.deadline=this.value;save()"></div>
   <div class="card"><h2>🔁 毎日の固定時間</h2>
     <div class="sub mb">睡眠・食事・大学など。自由時間から差し引かれます。</div>
+    ${fixedSummary()}
     ${S.fixed.map(f=>`<div class="fixed"><div><b>${esc(f.name)}</b> <span class="sub">${f.min}分/日・${f.days.length===7?'毎日':f.days.map(d=>DAYS[d]).join('')}</span></div><button class="small danger" onclick="delFixed('${f.id}')">削除</button></div>`).join('')}
     <form onsubmit="return addFixed(event)" style="margin-top:12px">
       <label>名前<input name="name" required placeholder="例: アルバイト"></label>
