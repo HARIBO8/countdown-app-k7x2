@@ -367,8 +367,11 @@ function vSettings(){
       <button class="pink">追加</button>
     </form></div>
   <div class="card"><h2>📱 ウィジェット用ページ</h2>
-    <div class="sub mb">残り自由時間と残り工数だけを大きく表示するページです。</div>
-    <a href="#widget"><button class="blue">ウィジェット表示を開く</button></a></div>
+    <div class="sub mb">iPhoneのホーム画面に、自由時間と残り工数を表示します（Scriptableアプリを使います）。</div>
+    <div class="row"><button class="small blue" onclick="copyWidget()">1. スクリプトをコピー</button>
+    <button class="small pink" onclick="copyLink()">2. つなぐリンクをコピー</button></div>
+    <div class="sub" id="copyMsg" style="margin-top:8px"></div>
+    <a href="#widget"><button class="small" style="margin-top:8px">大きい数字ページを開く</button></a></div>
   <div class="card"><h2>📱 他の端末とつなぐ</h2>
     <div class="sub mb">同じデータをPCとiPhoneで使えます。下のリンクをiPhoneのSafariで開いてください（他人には教えないでください）。</div>
     <div class="sub mb" id="syncState">${syncState}</div>
@@ -417,6 +420,8 @@ window.addFixed=e=>{e.preventDefault();const f=new FormData(e.target),days=f.get
   S.fixed.push({id:uid(),name:f.get('name').trim(),min:+f.get('min'),days});save();render();return false};
 window.delFixed=id=>{S.fixed=S.fixed.filter(f=>f.id!==id);save();render()};
 window.shareLink=()=>{prompt('このリンクをiPhoneに送って開いてください（コピーできます）',location.origin+location.pathname+'#k='+syncKey)};
+window.copyWidget=async()=>{try{const t=await (await fetch('widget.js')).text();await navigator.clipboard.writeText(t);setT('copyMsg','スクリプトをコピーしました。Scriptableで新規スクリプトに貼り付けてください')}catch(e){setT('copyMsg','コピーできませんでした')}};
+window.copyLink=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'#k='+syncKey);setT('copyMsg','つなぐリンクをコピーしました。Scriptableでスクリプトを実行してください')}catch(e){setT('copyMsg','コピーできませんでした')}};
 window.exportData=()=>{prompt('この文字列をコピーして保存してください',JSON.stringify(S))};
 window.importData=()=>{const s=prompt('書き出した文字列を貼り付けてください');if(!s)return;
   try{const o=JSON.parse(s);if(!o.tasks)throw 0;S=o;save();render()}catch(e){alert('読み込めませんでした')}};
