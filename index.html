@@ -158,6 +158,7 @@ const defaults=()=>({
     {id:uid(),name:'大学(通学含む)',min:420,days:[1,2,3,4,5]}
   ],
   tasks:[],
+  spots:[],
   timer:null            // {taskId,start,five:bool}
 });
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tasks)return s}catch(e){}return defaults()}
@@ -216,6 +217,7 @@ function calc(now=new Date()){
     for(const f of S.fixed)if(f.days.includes(dow))fixedMin+=f.min*frac;
     cur=segEnd;
   }
+  for(const sp of (S.spots||[])){const a=Math.max(new Date(sp.start),now),b=Math.min(new Date(sp.end),end);if(b>a)fixedMin+=(b-a)/60000}
   return{over:false,totalSec,fixedSec:fixedMin*60,freeSec:totalSec-fixedMin*60};
 }
 const runSec=()=>S.timer?Math.max(0,(Date.now()-S.timer.start)/1000):0;
@@ -490,6 +492,17 @@ function vSettings(){
       <div class="days">${DAYS.map((d,i)=>`<label><input type="checkbox" name="d" value="${i}" checked>${d}</label>`).join('')}</div>
       <button class="pink">追加</button>
     </form></div>
+  <div class="card"><h2>📆 スポット予定（その日だけ）</h2>
+    <div class="sub mb">面接対策以外で、特定の日に時間を取られる予定（飲み会・病院・バイトなど）。終わった予定は自動で消えます。</div>
+    ${(S.spots||[]).slice().sort((a,b)=>a.start.localeCompare(b.start)).map(x=>`<div class="fixed"><div><b>${esc(x.name)}</b><br><span class="sub">${spotText(x)}</span></div><button class="small danger" onclick="delSpot('${x.id}')">削除</button></div>`).join('')||'<div class="sub">予定はありません</div>'}
+    <form onsubmit="return addSpot(event)" style="margin-top:12px">
+      <label>名前<input name="name" required placeholder="例: ゼミの飲み会"></label>
+      <label>日付<input name="date" type="date" required value="${dkey(new Date())}"></label>
+      <div class="row"><label style="flex:1">開始<input name="from" type="time" required></label>
+      <label style="flex:1">終了<input name="to" type="time" required></label></div>
+      <button class="pink">追加</button>
+      <div class="sub" style="margin-top:8px">※毎日の固定時間と重なる分も、そのまま引かれます。</div>
+    </form></div>
   <div class="card"><h2>📱 ウィジェット用ページ</h2>
     <div class="sub mb">iPhoneのホーム画面に、自由時間と残り工数を表示します（Scriptableアプリを使います）。</div>
     <div class="row"><button class="small blue" onclick="copyWidget()">1. スクリプトをコピー</button>
@@ -548,6 +561,17 @@ window.addMin=id=>{const m=+prompt('何分作業しましたか？');if(m>0){S.t
 window.addFixed=e=>{e.preventDefault();const f=new FormData(e.target),days=f.getAll('d').map(Number);
   if(!days.length){alert('曜日を選んでください');return false}
   S.fixed.push({id:uid(),name:f.get('name').trim(),min:+f.get('min'),days});save();render();return false};
+const spotText=x=>{const a=new Date(x.start),b=new Date(x.end),f=d=>`${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  return `${a.getMonth()+1}/${a.getDate()}(${DAYS[a.getDay()]}) ${f(a)}〜${f(b)}（${hm((b-a)/1000)}）`};
+window.addSpot=e=>{e.preventDefault();const f=new FormData(e.target),d=f.get('date');
+  const start=`${d}T${f.get('from')}`,end=`${d}T${f.get('to')}`;
+  if(new Date(end)<=new Date(start)){alert('終了は開始より後にしてください');return false}
+  (S.spots=S.spots||[]).push({id:uid(),name:f.get('name').trim(),start,end});save();render();return false};
+window.delSpot=id=>{S.spots=(S.spots||[]).filter(x=>x.id!==id);save();render()};
+function pruneSpots(){
+  const n=Date.now(),keep=(S.spots||[]).filter(x=>new Date(x.end)>n);
+  if(keep.length!==(S.spots||[]).length){S.spots=keep;save();if(route==='settings'&&editing===null)render()}
+}
 window.delFixed=id=>{S.fixed=S.fixed.filter(f=>f.id!==id);save();render()};
 window.shareLink=()=>{prompt('このリンクをiPhoneに送って開いてください（コピーできます）',location.origin+location.pathname+'#k='+syncKey)};
 window.copyWidget=async()=>{try{const t=await (await fetch('widget.js')).text();await navigator.clipboard.writeText(t);setT('copyMsg','スクリプトをコピーしました。Scriptableで新規スクリプトに貼り付けてください')}catch(e){setT('copyMsg','コピーできませんでした')}};
@@ -558,6 +582,7 @@ window.importData=()=>{const s=prompt('書き出した文字列を貼り付け�
 
 /* ========= 毎秒更新 ========= */
 function tick(){
+  pruneSpots();
   const m=summary();
   setT('cd',cdText(m.c.totalSec));
   setT('free',hms(m.c.freeSec));

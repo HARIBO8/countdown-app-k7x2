@@ -38,6 +38,10 @@ function calc(S, now) {
     for (const f of S.fixed) if (f.days.includes(dow)) fixedMin += f.min * frac;
     cur = segEnd;
   }
+  for (const sp of (S.spots || [])) {
+    const a = Math.max(new Date(sp.start), now), b = Math.min(new Date(sp.end), end);
+    if (b > a) fixedMin += (b - a) / 60000;
+  }
   return { over: false, totalSec, freeSec: totalSec - fixedMin * 60, end };
 }
 const hm = s => { s = Math.abs(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}時間${m}分` : `${m}分`; };
