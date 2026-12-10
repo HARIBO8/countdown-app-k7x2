@@ -79,10 +79,69 @@ button .ic{color:inherit!important}
 nav a .ic{width:26px;height:26px;display:block;margin:0 auto 2px}
 .empty b .ic{width:1em;height:1em;margin:0}
 .cheer .ic{color:#fff!important}
+
+#mini{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:8;max-width:536px;margin:0 auto}
+#mini a{display:flex;align-items:center;gap:10px;background:#2b2d42;color:#fff;text-decoration:none;border-radius:99px;padding:10px 16px;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#mini b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mini span{font-variant-numeric:tabular-nums;font-weight:900;color:var(--yellow)}
+#mini em{font-style:normal;font-size:12px;opacity:.8}
+#mini .dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.run{position:fixed;inset:0;z-index:5;overflow:hidden;color:var(--rt);background:var(--rbg);padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  --rt:#2b2d42;--rbg:#fff6e5;--rtrack:#ffe2b8;--rring:#ff6b9d;--rover:#4cc9f0;--rglow:0px;--rcard:#fff;--rcb:3px solid #2b2d42;--rrad:16px;--rbtnbg:#fff;--rbb:3px solid #2b2d42;--rbsh:0 3px 0 #2b2d42;--rmain:#2ec27e;--rmainc:#fff}
+.run.th-pop{background-image:radial-gradient(#ffe2b8 2px,transparent 2px);background-size:24px 24px}
+.run.th-neon{--rt:#e8f9ff;--rbg:#07070f;--rtrack:#1b1b3a;--rring:#00f5ff;--rover:#ff2bd6;--rglow:8px;--rcard:rgba(255,255,255,.05);--rcb:1px solid #00f5ff77;--rrad:4px;--rbtnbg:transparent;--rbb:2px solid #00f5ff;--rbsh:0 0 14px #00f5ff66;--rmain:#00f5ff;--rmainc:#07070f}
+.run.th-kawaii{--rt:#6b3a5e;--rbg:linear-gradient(180deg,#ffe3f1,#e9e0ff);--rtrack:#fff;--rring:#ff7eb6;--rover:#8b6cff;--rcard:rgba(255,255,255,.75);--rcb:3px dashed #ff9ccb;--rrad:26px;--rbtnbg:#fff;--rbb:3px solid #ffb3d6;--rbsh:0 4px 0 #ffb3d6;--rmain:#ff7eb6;--rmainc:#fff}
+.run.th-sunset{--rt:#fff;--rbg:linear-gradient(180deg,#2b1055 0%,#7b2d8e 32%,#ff6b6b 68%,#ffb347 100%);--rtrack:rgba(255,255,255,.25);--rring:#fff;--rover:#ffe08a;--rglow:6px;--rcard:rgba(255,255,255,.16);--rcb:1px solid rgba(255,255,255,.4);--rrad:22px;--rbtnbg:rgba(255,255,255,.18);--rbb:1px solid rgba(255,255,255,.5);--rbsh:none;--rmain:#fff;--rmainc:#b0305c}
+.run.th-stars{--rt:#eaf0ff;--rbg:radial-gradient(ellipse at 50% 0%,#18285a,#03040c 70%);--rtrack:rgba(255,255,255,.12);--rring:#ffe9a8;--rover:#8fb4ff;--rglow:5px;--rcard:rgba(255,255,255,.07);--rcb:1px solid rgba(255,255,255,.2);--rrad:18px;--rbtnbg:rgba(255,255,255,.08);--rbb:1px solid rgba(255,255,255,.3);--rbsh:none;--rmain:#ffe9a8;--rmainc:#1a2040}
+.run.th-minimal{--rt:#111;--rbg:#f6f6f4;--rtrack:#e2e2de;--rring:#111;--rover:#e5484d;--rcard:transparent;--rcb:1px solid #ccc;--rrad:12px;--rbtnbg:#fff;--rbb:1.5px solid #111;--rbsh:none;--rmain:#111;--rmainc:#fff}
+.run.th-photo{--rt:#fff;--rbg:#222;--rtrack:rgba(255,255,255,.3);--rring:#fff;--rover:#ffd36b;--rglow:4px;--rcard:rgba(0,0,0,.35);--rcb:1px solid rgba(255,255,255,.3);--rrad:18px;--rbtnbg:rgba(0,0,0,.35);--rbb:1px solid rgba(255,255,255,.6);--rbsh:none;--rmain:#fff;--rmainc:#111}
+.photoov{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.55))}
+.run-deco{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.run-in{position:relative;z-index:2;height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:22px 20px 12px;max-width:560px;margin:0 auto;text-align:center}
+.run-top{font-size:12px;font-weight:800;letter-spacing:.25em;opacity:.8}
+.run-name{font-size:22px;font-weight:900;margin:4px 0 12px}
+.ringwrap{position:relative;width:min(68vw,270px);aspect-ratio:1;flex:none}
+.ring{width:100%;height:100%;overflow:visible}
+.rtrack{fill:none;stroke:var(--rtrack);stroke-width:14}
+.rbar,.rover{fill:none;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.rbar{stroke:var(--rring);stroke-width:14;stroke-dasharray:590.62;stroke-dashoffset:590.62;filter:drop-shadow(0 0 var(--rglow) var(--rring))}
+.rover{stroke:var(--rover);stroke-width:10;stroke-dasharray:502.65;stroke-dashoffset:502.65}
+.ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rpct{font-size:clamp(36px,12vw,52px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.rsub{font-size:12px;opacity:.85;margin-top:4px}
+.rtimer{font-size:min(56px,13vw);font-weight:900;font-variant-numeric:tabular-nums;margin-top:14px;line-height:1}
+.rlabel{font-size:11px;opacity:.75;letter-spacing:.15em}
+.rfive{width:100%;height:8px;border-radius:99px;background:var(--rtrack);margin-top:10px;overflow:hidden}
+.rfive i{display:block;height:100%;width:0;background:var(--rring)}
+.run .cheer{background:var(--rcard);color:var(--rt);border:var(--rcb);border-radius:var(--rrad);font-size:13px}
+.run .cheer .ic{color:var(--rring)!important}
+.rcard{background:var(--rcard);border:var(--rcb);border-radius:var(--rrad);padding:8px 12px;margin-top:10px;width:100%;font-size:13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.rbtns{display:flex;gap:10px;width:100%;margin-top:16px}
+.rbtn{flex:1;padding:14px 8px;border-radius:var(--rrad);font-weight:900;font-size:15px;border:var(--rbb);background:var(--rbtnbg);color:var(--rt);box-shadow:var(--rbsh);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.rbtn.main{background:var(--rmain);color:var(--rmainc)}
+.run .ic{color:inherit!important}
+.themes{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.themes button{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid rgba(128,128,128,.6);box-shadow:none}
+.themes button.on{outline:3px solid var(--rring);outline-offset:2px}
+.st{position:absolute;background:#fff;border-radius:50%;animation:tw 3s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
+.shoot{position:absolute;width:130px;height:2px;background:linear-gradient(90deg,#fff,transparent);opacity:0;animation:shoot 9s infinite}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(-35deg)}3%{opacity:1}14%{opacity:0;transform:translate(-320px,224px) rotate(-35deg)}100%{opacity:0}}
+.fl{position:absolute;bottom:-50px;opacity:.55;animation:fl linear infinite}
+@keyframes fl{to{transform:translateY(-115vh) rotate(60deg)}}
+.sun{position:absolute;left:50%;bottom:8%;width:260px;height:260px;margin-left:-130px;border-radius:50%;background:radial-gradient(circle,#fff6c9 0,#ffd36b 35%,rgba(255,150,80,0) 68%);animation:sunp 6s infinite ease-in-out}
+@keyframes sunp{50%{transform:scale(1.08);opacity:.85}}
+.wave{position:absolute;left:0;bottom:0;width:100%;height:30%}
+.wave .w2{animation:wv 7s infinite ease-in-out alternate}
+@keyframes wv{to{transform:translateX(-40px)}}
+.glow{position:absolute;left:50%;top:-10%;width:140%;height:50%;margin-left:-70%;background:radial-gradient(ellipse,#ff2bd633,transparent 65%)}
+.grid{position:absolute;left:-30%;right:-30%;bottom:0;height:55%;background-image:linear-gradient(#00f5ff55 1px,transparent 1px),linear-gradient(90deg,#00f5ff55 1px,transparent 1px);background-size:44px 44px;transform:perspective(260px) rotateX(62deg);transform-origin:bottom;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
 </style>
 </head>
 <body>
 <main id="app"></main>
+<div id="mini"></div>
 <nav id="nav"></nav>
 
 <script>
@@ -227,14 +286,16 @@ const ROUTES=[['home','🏠','ホーム'],['focus','🔥','今やる'],['tasks',
 let route='home',editing=null;
 function go(r){location.hash='#'+r}
 window.addEventListener('hashchange',()=>{route=(location.hash||'#home').slice(1);editing=null;render()});
-route=(location.hash||'#home').slice(1);
+route=(location.hash||'#home').slice(1);if(route==='running')route='focus';
 
 function render(){
-  if(S.timer&&route!=='running'){route='running';history.replaceState(null,'','#running')}
-  else if(!S.timer&&route==='running'){route='home';history.replaceState(null,'','#home')}
+  if(route==='running')route='focus';
   const v={home:vHome,running:vFocus,focus:vFocus,tasks:vTasks,settings:vSettings,widget:vWidget}[route]||vHome;
   $app.innerHTML=ic(v());
-  $nav.innerHTML=(route==='widget'||route==='running')?'':ic(ROUTES.map(([k,i,l])=>`<a href="#${k}" class="${k===route?'on':''}"><span>${i}</span>${l}${k==='focus'&&S.timer?' ●':''}</a>`).join(''));
+  $nav.innerHTML=route==='widget'?'':ic(ROUTES.map(([k,i,l])=>`<a href="#${k}" class="${k===route?'on':''}"><span>${i}</span>${l}${k==='focus'&&S.timer?' ●':''}</a>`).join(''));
+  const mn=$('mini');
+  if(mn){const tk=S.timer&&S.tasks.find(x=>x.id===S.timer.taskId);
+    mn.innerHTML=(tk&&route!=='focus'&&route!=='widget')?`<a href="#focus"><i class="dot"></i><b>${esc(tk.name)}</b><span id="miniT">0:00:00</span><em>戻る ›</em></a>`:''}
   tick();
 }
 const $app=document.getElementById('app'),$nav=document.getElementById('nav');
@@ -276,22 +337,7 @@ function vFocus(){
   if(S.timer){
     const t=S.tasks.find(x=>x.id===S.timer.taskId);
     if(!t){S.timer=null;save();return vFocus()}
-    return `
-    <h1 class="center">🔥 集中タイム</h1>
-    <div class="card" style="background:#fff9db">
-      <div class="center label">${S.timer.five?'⚡ まず5分だけモード':'▶ 作業中'}</div>
-      <div class="center tname" style="font-size:22px">${esc(t.name)}</div>
-      <div class="timer" id="timer" style="font-size:min(84px,19vw)">0:00:00</div>
-      ${S.timer.five?`<div class="bar"><i id="fiveBar" style="width:0"></i></div>`:''}
-      <div id="cheer"></div>
-      ${t.step?`<div class="step">🪜 最初の一歩：${esc(t.step)}</div>`:''}
-      ${t.memo?`<div class="memo">${esc(t.memo)}</div>`:''}
-    </div>
-    <div class="two">
-      <button class="blue hero" onclick="stopTimer()">💾 保存して休む</button>
-      <button class="green hero" onclick="finishTimer()">✅ 完了！</button>
-    </div>
-    <p class="center"><button class="small danger" onclick="cancelTimer()">記録せずやめる</button></p>`;
+    return vRunning(t);
   }
   const open=S.tasks.filter(t=>!t.done);
   if(!open.length)return `<h1>🔥 今やる</h1><div class="card empty"><b>🎉</b>未完了タスクはありません！<br>「タスク」タブで追加しよう</div>`;
@@ -312,6 +358,80 @@ function vFocus(){
   </div>
   <p class="sub center">💡 始めるのが一番むずかしい。5分やって嫌ならやめてOK。</p>`;
 }
+
+
+/* ========= 実行中画面（きせかえ） ========= */
+const THEMES=[
+ ['pop','ポップ','linear-gradient(135deg,#ffc933,#ff6b9d)'],
+ ['neon','ネオン','linear-gradient(135deg,#00f5ff,#ff2bd6)'],
+ ['kawaii','かわいい','linear-gradient(135deg,#ffb3d6,#c9b8ff)'],
+ ['sunset','夕焼け','linear-gradient(135deg,#7b2d8e,#ffb347)'],
+ ['stars','星空','linear-gradient(135deg,#101a3a,#6a82d8)'],
+ ['minimal','ミニマル','linear-gradient(135deg,#fff,#222)'],
+ ['photo','写真','linear-gradient(135deg,#6dd5a0,#3b7dd8)']
+];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function deco(th){
+  let h='';
+  if(th==='stars'){
+    for(let i=0;i<70;i++){const z=rnd(1,3);h+=`<b class="st" style="left:${rnd(0,100)}%;top:${rnd(0,100)}%;width:${z}px;height:${z}px;animation-delay:${rnd(0,4)}s;animation-duration:${rnd(2,5)}s"></b>`}
+    for(let i=0;i<3;i++)h+=`<i class="shoot" style="top:${rnd(0,35)}%;left:${rnd(45,95)}%;animation-delay:${i*3+rnd(0,3)}s"></i>`;
+  }else if(th==='kawaii'){
+    const heart='<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.800A4.500 4.500 0 0 1 20 10c0 5.800-8 11-8 11z"/>',star='<path d="M12 3l2.600 5.800 6.400.6-4.800 4.300 1.400 6.300L12 16.800 6.400 20l1.400-6.300L3 9.400l6.400-.6z"/>';
+    const cols=['#ff7eb6','#ffb3d6','#c9b8ff','#ffd36b','#9ee6ff'];
+    for(let i=0;i<16;i++){const z=rnd(18,40);h+=`<svg class="fl" viewBox="0 0 24 24" style="left:${rnd(0,95)}%;width:${z}px;height:${z}px;fill:${cols[i%5]};animation-duration:${rnd(9,18)}s;animation-delay:${-rnd(0,18)}s">${i%2?heart:star}</svg>`}
+  }else if(th==='sunset'){
+    h='<div class="sun"></div><svg class="wave" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 110Q150 50 300 110T600 110T900 110T1200 110V200H0z" fill="rgba(43,16,85,.45)"/><path class="w2" d="M0 140Q150 90 300 140T600 140T900 140T1200 140V200H0z" fill="rgba(30,8,60,.65)"/></svg>';
+  }else if(th==='neon'){
+    h='<div class="glow"></div><div class="grid"></div>';
+  }
+  return h;
+}
+function photoStyle(){try{const p=localStorage.getItem('run-photo');return p?`background:#222 url(${p}) center/cover`:''}catch(e){return ''}}
+function vRunning(t){
+  const th=S.runTheme||'pop';
+  const ph=th==='photo'?photoStyle():'';
+  return `<div class="run th-${th}" style="${ph}">
+    <div class="run-deco">${deco(th)}${th==='photo'?'<div class="photoov"></div>':''}</div>
+    <div class="run-in">
+      <div class="run-top">${S.timer.five?'まず5分だけモード':'作業中'}</div>
+      <div class="run-name">${esc(t.name)}</div>
+      <div class="ringwrap">
+        <svg class="ring" viewBox="0 0 220 220">
+          <circle class="rtrack" cx="110" cy="110" r="94"/>
+          <circle class="rover" id="ringOver" cx="110" cy="110" r="78" transform="rotate(-90 110 110)"/>
+          <circle class="rbar" id="ringBar" cx="110" cy="110" r="94" transform="rotate(-90 110 110)"/>
+        </svg>
+        <div class="ringc"><div class="rpct" id="rpct">0%</div><div class="rsub" id="rsub">想定に対する進み具合</div></div>
+      </div>
+      <div class="rtimer" id="timer">0:00:00</div>
+      <div class="rlabel">今回の経過</div>
+      ${S.timer.five?'<div class="rfive"><i id="fiveBar"></i></div>':''}
+      <div id="cheer" style="width:100%"></div>
+      ${t.step?`<div class="rcard">🪜 ${esc(t.step)}</div>`:''}
+      ${t.memo?`<div class="rcard" style="white-space:pre-wrap">${esc(t.memo)}</div>`:''}
+      <div class="rbtns">
+        <button class="rbtn" onclick="stopTimer()">💾 保存して休む</button>
+        <button class="rbtn main" onclick="finishTimer()">✅ 完了！</button>
+      </div>
+      <div class="themes">${THEMES.map(([k,n,g])=>`<button class="${k===th?'on':''}" title="${n}" style="background:${g}" onclick="setTheme('${k}')"></button>`).join('')}</div>
+      <div class="rlabel" style="margin-top:6px">${THEMES.find(x=>x[0]===th)[1]}${th==='photo'?' ・ <a href="#" onclick="choosePhoto();return false" style="color:inherit">写真を選ぶ</a>':''}</div>
+      <p><a href="#" class="rlabel" style="color:inherit" onclick="cancelTimer();return false">記録せずやめる</a></p>
+    </div>
+  </div>`;
+}
+window.setTheme=k=>{
+  if(k==='photo'){let has=false;try{has=!!localStorage.getItem('run-photo')}catch(e){}
+    S.runTheme='photo';save();render();if(!has)choosePhoto();return}
+  S.runTheme=k;save();render()};
+window.choosePhoto=()=>{
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{const f=inp.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);
+    img.onload=()=>{const m=1100,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');
+      c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      try{localStorage.setItem('run-photo',c.toDataURL('image/jpeg',.75))}catch(e){alert('写真を保存できませんでした')}
+      URL.revokeObjectURL(u);render()};img.src=u};
+  inp.click()};
 
 /* ========= タスク ========= */
 function taskForm(t){
@@ -395,7 +515,13 @@ function vWidget(){
 }
 
 /* ========= アクション ========= */
-function startTimer(id,five=false){S.timer={taskId:id,start:Date.now(),five};save();route='running';history.replaceState(null,'','#running');render()}
+function startTimer(id,five=false){
+  if(S.timer){
+    if(S.timer.taskId===id){go('focus');return}
+    if(!confirm('いま計測中のタスクを保存して、こちらに切り替えますか？'))return;
+    logTimer();
+  }
+  S.timer={taskId:id,start:Date.now(),five};save();route='focus';history.replaceState(null,'','#focus');render()}
 window.startTimer=startTimer;
 window.startFive=id=>startTimer(id,true);
 function logTimer(){
@@ -445,8 +571,17 @@ function tick(){
     setT('quotaSub',pct>=100?'今日のノルマ達成！':`あと ${hm(need-td)} で今日のノルマ達成`);
     const b=$('quotaBar');if(b)b.style.width=pct+'%';
   }
-  if(route==='running'&&S.timer){
+  if(route==='focus'&&S.timer){
     const s=runSec();setT('timer',hms(s));
+    const tk=S.tasks.find(x=>x.id===S.timer.taskId);
+    if(tk){
+      const est=tk.est*3600,sp=spentSec(tk),fr=est>0?sp/est:0;
+      const rb=$('ringBar'),ro=$('ringOver');
+      if(rb)rb.style.strokeDashoffset=590.62*(1-Math.min(fr,1));
+      if(ro)ro.style.strokeDashoffset=502.65*(1-Math.min(Math.max(fr-1,0),1));
+      setT('rpct',Math.floor(fr*100)+'%');
+      setT('rsub',`${hrs(sp)} / ${hrs(est)}`+(fr>1?'（超過中）':''));
+    }
     if(S.timer.five){
       const b=$('fiveBar');if(b)b.style.width=Math.min(s/300*100,100)+'%';
       const ch=$('cheer');
@@ -454,7 +589,8 @@ function tick(){
       if(ch&&ch.dataset.k!==html){ch.dataset.k=html;ch.innerHTML=ic(html)}
     }
   }
-  document.title=route==='running'&&S.timer?`${hms(runSec())} 集中中`:'面接までカウントダウン';
+  setT('miniT',S.timer?hms(runSec()):'');
+  document.title=S.timer?`${hms(runSec())} 集中中`:'面接までカウントダウン';
 }
 setInterval(tick,1000);
 setInterval(()=>{if(document.visibilityState==='visible')pull()},30000);
